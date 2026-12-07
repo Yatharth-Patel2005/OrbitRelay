@@ -8,7 +8,7 @@
 <p>Clear every glowing node. Tap one to flip it and its neighbors above, below, left and right.</p>
 <section><label>Level <input id="level" type="number" min="1" max="1024" value="1"></label><span id="score"></span></section>
 <div id="board"></div><nav><button id="undo">Undo</button><button id="reset">Reset</button><button id="hint">Hint</button><button id="next">Next →</button></nav>
-<p id="status" role="status"></p></main>
+<p id="status" role="status"></p><section><button id="daily">Daily puzzle</button><span id="record"></span></section></main>
 <script>
 const el = id => document.getElementById(id);
 const nodes = Array.from({length:25}, (_,i) => {
@@ -30,6 +30,27 @@ function start(value) {
   historyMoves = [];
   draw();
 }
+function dailyLevel() {
+  // A shared puzzle for each calendar day in India.
+  const day = Math.floor((Date.now() + 19800000) / 86400000);
+  return (day * 317) % 1024 + 1;
+}
+const records = new Map();
+function updateRecord() {
+  const key = 'orbit-relay.best.' + level;
+  let best = records.get(level) || Infinity;
+  try {
+    const saved = Number(localStorage.getItem(key));
+    if (Number.isInteger(saved) && saved > 0) best = Math.min(best, saved);
+  } catch { /* Storage may be disabled. */ }
+  if (!lights && historyMoves.length < best) {
+    best = historyMoves.length;
+    records.set(level, best);
+    try { localStorage.setItem(key, String(best)); } catch { /* Keep the session score. */ }
+  }
+  el('record').textContent = (level === dailyLevel() ? 'Today · ' : '') +
+    (best === Infinity ? 'Best —' : 'Best ' + best + (best === 1 ? ' move' : ' moves'));
+}
 function draw() {
   lights = 0;
   nodes.forEach((_, i) => {
@@ -47,7 +68,8 @@ function draw() {
     node.setAttribute('aria-pressed', String(on));
   });
   el('score').textContent = historyMoves.length+' moves · Par '+par;
-  el('status').textContent = lights ? 'Level '+level+' of 1,024' : 'Signal cleared in '+historyMoves.length+' moves!';
+  updateRecord();
+  el('status').textContent = lights ? 'Level '+level+' of 1,024' : 'Signal cleared in '+historyMoves.length+(historyMoves.length === 1 ? ' move!' : ' moves!');
 }
 function play(i) {
   if (!lights) return;
@@ -66,5 +88,6 @@ el('hint').onclick = () => {
 };
 el('reset').onclick = () => start(level);
 el('next').onclick = () => start(level % 1024 + 1);
+el('daily').onclick = () => start(dailyLevel());
 start(1);
 </script></html>
