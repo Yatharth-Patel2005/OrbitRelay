@@ -3,6 +3,7 @@
 <title>Orbit Relay</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#272044,#090a16 70%);color:#f6f4ff;font:16px system-ui;min-height:100vh;display:grid;place-items:center}main{width:min(92vw,460px);padding:24px 0}h1{letter-spacing:-3px;font-size:clamp(42px,10vw,66px);margin:4px 0}em{color:#9ff9d7;font-style:normal}p{color:#c4bfdc;line-height:1.55}small{letter-spacing:3px;color:#c4a5ff}section,nav{display:flex;justify-content:space-between;gap:6px;align-items:center}button,input{background:#292440;color:white;border:1px solid #534775;border-radius:12px;padding:12px;font:inherit;cursor:pointer}input{width:86px}button:hover,button:focus-visible{outline:2px solid #fff}#board{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:18px 0;padding:12px;border:1px solid #574882;border-radius:22px;background:#0d0d20}#board button{aspect-ratio:1;padding:0;font-size:22px;color:#71688d;background:#211e35}#board .on{background:#9ff9d7;color:#152e2d;box-shadow:0 0 16px #62ffcf40}#board .hint{outline:3px dashed #ffad5e;outline-offset:-5px}#status{min-height:48px;color:#9ff9d7}#next{background:#c7afff;color:#1c1138}nav button{flex:1;padding:12px 5px}
+button:disabled{opacity:.5;cursor:default;outline:none}
 </style>
 <main><small>✦ SIGNAL LAB / 01</small><h1>Orbit <em>Relay</em></h1>
 <p>Clear every glowing node. Tap one to flip it and its neighbors above, below, left and right.</p>
@@ -67,6 +68,8 @@ function draw() {
     node.setAttribute('aria-label', 'Row '+(Math.floor(i/5)+1)+', column '+(i%5+1));
     node.setAttribute('aria-pressed', String(on));
   });
+  el('undo').disabled = historyMoves.length === 0;
+  el('hint').disabled = !lights;
   el('score').textContent = historyMoves.length+' moves · Par '+par;
   updateRecord();
   el('status').textContent = lights ? 'Level '+level+' of 1,024' : 'Signal cleared in '+historyMoves.length+(historyMoves.length === 1 ? ' move!' : ' moves!');
