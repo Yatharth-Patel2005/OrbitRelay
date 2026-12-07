@@ -6,6 +6,8 @@
 
 **[Play Orbit Relay ↗](https://yatharth-patel2005.github.io/OrbitRelay/)** · Clear a 5 × 5 board in as few moves as possible. Try the daily puzzle or choose from 1,024 levels.
 
+[![Orbit Relay puzzle board](https://github.com/user-attachments/assets/a969dfd1-ccfe-4daa-a360-908cb3dfe4c7)](https://yatharth-patel2005.github.io/OrbitRelay/)
+
 ### Mosslight controls
 
 Move with WASD or the arrow keys, or hold a destination on the screen. Press **E** to talk and open chests. Press **M** to see the map. Your lanterns and treasure progress are saved in this browser.
