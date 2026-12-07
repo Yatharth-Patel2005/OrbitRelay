@@ -1,5 +1,7 @@
 # Orbit Relay & Mosslight
 
+[Open Night Arcade](https://yatharth-patel2005.github.io/Mosslight/arcade/) · Choose a game or play the optional soundtrack. [Standalone Mosslight source](https://github.com/Yatharth-Patel2005/Mosslight).
+
 ## Play in your browser
 
 **[Play Mosslight ↗](https://yatharth-patel2005.github.io/OrbitRelay/mosslight/)** · Sail between islands, follow clues from three villagers and recover the wind sail. Start with Mira at Willow Quay.
