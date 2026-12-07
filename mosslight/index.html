@@ -1,0 +1,81 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mosslight • The drifting isles</title>
+<style>
+body{margin:0;background:#102f37;color:#fff8dd;font:16px system-ui;overflow:hidden}canvas{display:block;touch-action:none;cursor:crosshair}header,footer,button{position:fixed;background:#112e35ee;border:1px solid #d5f6b74d;border-radius:18px;padding:14px 18px;box-shadow:0 6px 22px #001b2444}header{top:16px;left:16px;pointer-events:none}b{font: bold 27px Georgia;display:block}small{color:#bbebd2}footer{bottom:18px;left:50%;transform:translateX(-50%);width:max-content;max-width:80vw;text-align:center;pointer-events:none}button{right:16px;top:16px;color:#fff8dd;font:inherit;cursor:pointer}#note{color:#ffe69e;font-weight:bold}@media(max-width:540px){header,button{padding:10px}b{font-size:22px}footer{font-size:14px}}
+</style>
+<canvas aria-label="Explore the islands with arrow keys, WASD or by holding a destination"></canvas>
+<header><b>Mosslight</b><small id="score"></small></header><button id="map">Map · M</button>
+<footer><div id="note" role="status"></div>WASD / arrows · Hold a spot to travel · Cross water by boat</footer>
+<script>
+const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d');
+const score=document.querySelector('#score'), note=document.querySelector('#note');
+const sites=[[250,-120,'Ember Pier'],[-710,-660,'Fern Hollow'],[930,490,'Honey Peak'],[-1120,680,'Moon Garden'],[180,-1150,'Cloud Bell'],[100,1090,'Sunken Choir'],[1190,-710,'Last Light']];
+let x=0,y=0,found=new Set(),overview=false,target=null,clock=0;
+const saveKey='mosslight-v1';
+try{const saved=JSON.parse(localStorage.getItem(saveKey));if(saved){x=saved.x;y=saved.y;found=new Set(saved.found)}}catch{}
+function save(){try{localStorage.setItem(saveKey,JSON.stringify({x,y,found:[...found]}))}catch{}}
+addEventListener('pagehide',save);
+function resize(){canvas.width=innerWidth;canvas.height=innerHeight}
+resize();addEventListener('resize',resize);
+const keys=new Set();
+function toggle(){overview=!overview;target=null;keys.clear();document.querySelector('#map').textContent=overview?'Return · M':'Map · M'}
+document.querySelector('#map').onclick=toggle;
+addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.repeat)toggle();keys.add(e.code)});
+addEventListener('keyup',e=>keys.delete(e.code));
+addEventListener('blur',()=>{keys.clear();target=null});
+function aim(e){target=[e.clientX-innerWidth/2,e.clientY-innerHeight/2]}
+canvas.onpointerdown=e=>{if(overview){toggle();return}canvas.setPointerCapture(e.pointerId);aim(e)};
+canvas.onpointermove=e=>{if(target)aim(e)};
+canvas.onpointerup=canvas.onpointercancel=()=>target=null;
+const land=document.createElement('canvas');land.width=land.height=3200;
+const g=land.getContext('2d');g.translate(1600,1600);
+let seed=721;
+function random(){seed=seed*16807%2147483647;return seed/2147483647}
+function oval(c,a,b,w,h,color){c.fillStyle=color;c.beginPath();c.ellipse(a,b,w,h,0,0,Math.PI*2);c.fill()}
+const islands=[[0,0,440],...sites.slice(1).map(([a,b])=>[a,b,260+random()*90]),[-920,0,155],[680,-290,165],[-440,600,120]];
+function coast(angle,i){return 1+.10*Math.sin(5*angle+i)+.07*Math.cos(3*angle-i)+.045*Math.sin(9*angle)}
+function onLand(a,b){return islands.some(([u,v,r],i)=>Math.hypot(a-u,b-v)<r*coast(Math.atan2(b-v,a-u),i))}
+g.fillStyle='#237687';g.fillRect(-1600,-1600,3200,3200);
+for(let i=0;i<6500;i++)oval(g,random()*3200-1600,random()*3200-1600,random()*12+2,1,'#80d7ce55');
+for(const [pad,color] of [[46,'#308e96'],[23,'#4fb5ad'],[6,'#b9f2d4'],[0,'#f6d997'],[-23,'#88ba68'],[-42,'#69a762']]){
+ islands.forEach(([a,b,r],i)=>{g.beginPath();for(let k=0;k<=160;k++){const angle=k*Math.PI/80,rad=r*coast(angle,i)+pad;g.lineTo(a+rad*Math.cos(angle),b+rad*Math.sin(angle))}g.closePath();g.fillStyle=color;g.fill()})
+}
+for(let i=0;i<21000;i++){
+ const a=random()*3000-1500,b=random()*3000-1500;
+ if(!onLand(a,b)||sites.some(([u,v])=>Math.hypot(a-u,b-v)<64))continue;
+ if(random()<.09){oval(g,a+5,b+6,16,8,'#274e473f');g.fillStyle='#715137';g.fillRect(a-3,b-10,6,16);oval(g,a,b-16,14,16,'#246452');oval(g,a-3,b-22,11,12,'#39825b');oval(g,a-6,b-27,6,5,'#80bf69')}
+ else oval(g,a,b,2.5,1.7,random()<.1?'#ffe39c':'#a0ca74');
+}
+function move(dt){
+ const down=(a,b)=>Number(keys.has(a)||keys.has(b));
+ let [dx,dy]=target||[down('KeyD','ArrowRight')-down('KeyA','ArrowLeft'),down('KeyS','ArrowDown')-down('KeyW','ArrowUp')];
+ const length=Math.hypot(dx,dy);if(!length||target&&length<8)return;
+ const step=dt*(onLand(x,y)?185:255)/length;
+ x=Math.max(-1500,Math.min(1500,x+dx*step));y=Math.max(-1500,Math.min(1500,y+dy*step));
+}
+let message='Find the seven lanterns. Open Map to scout the islands.',until=6500;
+function frame(now){
+ const dt=Math.min(.05,(now-clock)/1000);clock=now;if(!overview)move(dt);
+ const w=canvas.width,h=canvas.height,scale=overview?Math.min(w/3250,(h-180)/3200):1;
+ ctx.fillStyle='#174e62';ctx.fillRect(0,0,w,h);ctx.save();ctx.translate(w/2,h/2);ctx.scale(Math.max(.04,scale),Math.max(.04,scale));if(!overview)ctx.translate(-x,-y);
+ ctx.drawImage(land,-1600,-1600);
+ let nearest=Infinity,bearing=0;
+ sites.forEach(([a,b,name],i)=>{
+ const distance=Math.hypot(a-x,b-y);
+ if(distance<44&&!found.has(i)){found.add(i);message=name+' lit!';until=now+3000;save()}
+ if(!found.has(i)&&distance<nearest){nearest=distance;bearing=Math.atan2(b-y,a-x)}
+ const color=found.has(i)?'#baffde':'#ffcd5c';
+ ctx.save();ctx.translate(a,b);if(overview)ctx.scale(1/scale,1/scale);
+ if(overview){oval(ctx,0,0,8,8,'#19394a');oval(ctx,0,0,5,5,color)}else{
+ oval(ctx,0,4,25,10,'#375e49');ctx.fillStyle='#684634';ctx.fillRect(-5,-33,10,35);
+ ctx.shadowBlur=22;ctx.shadowColor=color;oval(ctx,0,-35+Math.sin(now/400)*3,12,15,color);ctx.shadowBlur=0;
+ ctx.fillStyle='#153638';ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.fillText(name,0,28)}ctx.restore();
+ });
+ ctx.translate(x,y);if(overview)ctx.scale(1/scale,1/scale);
+ if(!onLand(x,y))oval(ctx,0,5,23,12,'#9b5938');
+ oval(ctx,0,6,13,6,'#16374d70');oval(ctx,0,-4,10,13,'#fc7255');oval(ctx,0,-15,9,9,'#ffe0b1');oval(ctx,0,-21,14,5,'#55375c');oval(ctx,0,-25,8,6,'#49335e');
+ if(!overview&&nearest>44){ctx.rotate(bearing);ctx.fillStyle='#fff7ba';ctx.beginPath();ctx.moveTo(52,0);ctx.lineTo(39,-7);ctx.lineTo(39,7);ctx.fill()}
+ ctx.restore();score.textContent=found.size+' / 7 lanterns lit';
+ note.textContent=found.size===7?'All seven lit! The isles are yours to explore.':overview?'Gold marks an unlit lantern':now<until?message:'Nearest lantern · '+Math.ceil(nearest/10)+' m';requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame);
+</script></html>
