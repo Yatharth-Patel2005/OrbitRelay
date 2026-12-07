@@ -1,8 +1,22 @@
-# Orbit Relay
+# Orbit Relay & Mosslight
+
+## Play in your browser
+
+**[Play Mosslight ↗](https://yatharth-patel2005.github.io/OrbitRelay/mosslight/)** · Sail between islands, follow clues from three villagers and recover the wind sail. Start with Mira at Willow Quay.
+
+**[Play Orbit Relay ↗](https://yatharth-patel2005.github.io/OrbitRelay/)** · Clear a 5 × 5 board in as few moves as possible. Try the daily puzzle or choose from 1,024 levels.
+
+### Mosslight controls
+
+Move with WASD or the arrow keys, or hold a destination on the screen. Press **E** to talk and open chests. Press **M** to see the map. Your lanterns and treasure progress are saved in this browser.
+
+[Explore the island game source](mosslight/index.html)
+
+## Orbit Relay
 
 A neon logic game with **1,024 levels**. Clear the mint stars on a 5 × 5 grid. Every tap flips the selected node and its horizontal and vertical neighbors.
 
-## Play offline
+### Play Orbit Relay offline
 
 Open [index.html](index.html) on GitHub, choose **Download raw file**, then open the saved file in a browser. Everything runs in that one file.
 
