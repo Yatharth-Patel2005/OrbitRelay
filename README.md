@@ -38,3 +38,7 @@ Each level starts from a cleared board. The center switch always flips, and the 
 ## Run the checks
 
 Run `node test.cjs` with Node.js from the project directory. The test uses a small stand-in for the browser DOM to exercise all 1,024 levels, check uniqueness, solve via hints, and check undo, reset and wraparound.
+
+## Local checks
+
+Run `node test.cjs` from the repository root to run the puzzle checks.
